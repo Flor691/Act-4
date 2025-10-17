@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My JS Quiz App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* 
+       QUIZ CONTAINER
+*/
+    #quiz-container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    /*HEADER & PROGRESS*/
+    header h1 {
+      color: #4a5568;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 1.8em;
+    }
+
+    #progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #48bb78, #38a169);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    #progress-text {
+      color: #718096;
+      font-size: 14px;
+      margin: 0;
+      padding: 10px 0;
+    }
+
+    /* QUESTION SECTION*/
+    #question-container {
+      margin-top: 20px;
+    }
+
+    #question-container h2 {
+      font-size: 1.5em;
+      margin-bottom: 30px;
+      color: #2d3748;
+      line-height: 1.4;
+    }
+
+    /* 
+    OPTIONS (ANSWER BUTTONS)*/
+    #options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option {
+      padding: 15px;
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      text-align: left;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .option:hover {
+      background: #edf2f7;
+      border-color: #4299e1;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .option:focus {
+      outline: 2px solid #4299e1;
+      outline-offset: 2px;
+    }
+
+    .option:disabled {
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    .correct {
+      background: #c6f6d5 !important;
+      border-color: #38a169 !important;
+      color: #22543d;
+      font-weight: 600;
+    }
+
+    .incorrect {
+      background: #fed7d7 !important;
+      border-color: #e53e3e !important;
+      color: #742a2a;
+      font-weight: 600;
+    }
+
+    /* 
+       BUTTONS
+ */
+    button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: grey;
+      border: none;
+      padding: 12px 30px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #next-btn {
+      background: linear-gradient(135deg, #48bb78, #38a169);
+      margin-top: 20px;
+      font-size: 16px;
+      padding: 12px 30px;
+    }
+
+    #next-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+    }
+
+    /* 
+       TIMER SECTION
+ */
+    #timer-container {
+      margin: 20px 0;
+    }
+
+    #timer-bar {
+      width: 100%;
+      height: 6px;
+      background: #fed7d7;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    #timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #48bb78, #38a169);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    #timer-container p {
+      font-size: 14px;
+      color: #718096;
+    }
+
+    #timer-text {
+      font-weight: 600;
+      color: #e53e3e;
+      font-size: 16px;
+    }
+
+    /* 
+       SCORE SECTION
+      */
+    #score-container {
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: scale(0.95); 
+      }
+      to { 
+        opacity: 1; 
+        transform: scale(1); 
+      }
+    }
+
+    .score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 2em;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    #score-circle-text {
+      font-size: 3em;
+      line-height: 1;
+    }
+
+    .score-circle p {
+      font-size: 0.6em;
+      margin-top: 5px;
+    }
+
+    #score-container h2 {
+      color: #4a5568;
+      margin: 20px 0;
+      font-size: 2em;
+    }
+
+    #feedback {
+      font-size: 1.1em;
+      color: #718096;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+
+    #high-score {
+      background: #f7fafc;
+      padding: 10px 20px;
+      border-radius: 10px;
+      color: #4299e1;
+      font-weight: 600;
+      margin: 20px 0;
+      display: inline-block;
+    }
+
+    #high-score-val {
+      font-size: 1.2em;
+      color: #667eea;
+    }
+
+    /* 
+       RESPONSIVE DESIGN
+ */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      #quiz-container { 
+        padding: 20px; 
+      }
+
+      header h1 {
+        font-size: 1.5em;
+      }
+
+      #question-container h2 {
+        font-size: 1.2em;
+      }
+
+      .option { 
+        font-size: 14px;
+        padding: 12px;
+      }
+
+      .score-circle { 
+        width: 120px; 
+        height: 120px; 
+      }
+
+      #score-circle-text { 
+        font-size: 2.5em; 
+      }
+
+      button {
+        font-size: 14px;
+        padding: 10px 20px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      header h1 {
+        font-size: 1.3em;
+      }
+
+      #question-container h2 {
+        font-size: 1.1em;
+      }
+
+      .score-circle {
+        width: 100px;
+        height: 100px;
+      }
+
+      #score-circle-text {
+        font-size: 2em;
+      }
+    }
+
+    /* Accessibility */
+    .option:focus-visible {
+      outline: 3px solid #4299e1;
+      outline-offset: 2px;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="quiz-container">
+    <header>
+      <h1 id="quiz-title">JavaScript Quiz Challenge</h1>
+      <div id="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+      <p id="progress-text">Question <span id="current-q">1</span> of <span id="total-q">17</span></p>
+    </header>
+
+    <main id="question-container">
+      <h2 id="question">Loading...</h2>
+      <div id="options"></div>
+      
+      <div id="timer-container" style="display: none;">
+        <div id="timer-bar">
+          <div id="timer-fill"></div>
+        </div>
+        <p>Time left: <span id="timer-text">30</span>s</p>
+      </div>
+      
+      <button id="next-btn" style="display: none;" onclick="nextQuestion()">Next Question</button>
+    </main>
+    
+    <div id="score-container" style="display: none;">
+      <div class="score-circle">
+        <span id="score-circle-text">0</span>
+        <p>/ <span id="total-score">0</span></p>
+      </div>
+      <h2>Your Score</h2>
+      <p id="feedback">Great job! Review weak spots in the notes.</p>
+      <p id="high-score" style="display: none;">🏆 High Score: <span id="high-score-val">0</span></p>
+      <button onclick="restartQuiz()">Play Again</button>
+    </div>
+  </div>
+  
+  <script>
+    
+    // JAVASCRIPT Part <<<<<<<<<<
+    
+
+    // Quiz Data
+    const quizData = [
+      {
+        question: "What does 'let' declare in JavaScript?",
+        options: ["A constant value", "A changeable variable", "A function", "An array"],
+        correct: 1
+      },
+      {
+        question: "Which is the strict equality operator?",
+        options: ["==", "=", "===", "!="],
+        correct: 2
+      },
+      {
+        question: "What is the purpose of a for loop?",
+        options: ["To declare variables", "To repeat code a set number of times", "To handle events", "To style elements"],
+        correct: 1
+      },
+      {
+        question: "How do you select an element by ID in the DOM?",
+        options: ["querySelector", "getElementById", "createElement", "appendChild"],
+        correct: 1
+      },
+      {
+        question: "What does DOM stand for?",
+        options: ["Document Object Model", "Data Object Management", "Digital Output Method", "Document Oriented Markup"],
+        correct: 0
+      },
+      {
+        question: "Which method adds an element to the end of an array?",
+        options: ["push()", "pop()", "shift()", "unshift()"],
+        correct: 0
+      },
+      {
+        question: "What is the correct syntax for a single-line comment?",
+        options: ["/* comment */", "<!-- comment -->", "// comment", "# comment"],
+        correct: 2
+      },
+      {
+        question: "Which keyword is used to define a constant?",
+        options: ["var", "let", "const", "constant"],
+        correct: 2
+      },
+      {
+        question: "What does the addEventListener() method do?",
+        options: ["Creates an event", "Attaches an event handler to an element", "Removes an event", "Triggers an event"],
+        correct: 1
+      },
+      {
+        question: "How do you write an if statement in JavaScript?",
+        options: ["if x = 5 then", "if (x == 5)", "if x == 5", "if x = 5"],
+        correct: 1
+      },
+      {
+        question: "What is the output of: console.log(typeof [])?",
+        options: ["array", "object", "list", "undefined"],
+        correct: 1
+      },
+      {
+        question: "Which method converts JSON to a JavaScript object?",
+        options: ["JSON.parse()", "JSON.stringify()", "JSON.convert()", "JSON.toObject()"],
+        correct: 0
+      },
+      // NEW QUESTIONS
+      {
+        question: "What is JavaScript mainly used for?",
+        options: ["Styling web pages", "Database management", "Adding interactivity to websites", "Creating graphics"],
+        correct: 2
+      },
+      {
+        question: "What does 'NaN' stand for in JavaScript?",
+        options: ["Not a Number", "Null and None", "New Array Number", "Not an Null"],
+        correct: 0
+      },
+      {
+        question: "Which symbol is used for single-line comments?",
+        options: ["#", "//", "/*", "<!--"],
+        correct: 1
+      },
+      {
+        question: "What is the correct way to declare an array?",
+        options: ["let arr = {}", "let arr = []", "let arr = ()", "array arr = []"],
+        correct: 1
+      },
+      {
+        question: "Which operator is used to assign a value to a variable?",
+        options: ["=", "==", "===", ":"],
+        correct: 0
+      }
+    ];
+
+    // Game State Variables
+    let currentQuestion = 0;
+    let score = 0;
+    const totalQuestions = quizData.length;
+    let selectedAnswer = -1;
+    let timerInterval;
+    let timeLeft = 30;
+    let highScore = parseInt(localStorage.getItem('jsQuizHighScore')) || 0;
+
+    // Update Progress Bar
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+      document.getElementById('progress-fill').style.width = progress + '%';
+      document.getElementById('current-q').textContent = currentQuestion + 1;
+      document.getElementById('total-q').textContent = totalQuestions;
+    }
+
+    // Start Timer
+    function startTimer() {
+      timeLeft = 30;
+      document.getElementById('timer-container').style.display = 'block';
+      document.getElementById('timer-text').textContent = timeLeft;
+      document.getElementById('timer-fill').style.width = '100%';
+      
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-text').textContent = timeLeft;
+        const timerPercentage = (timeLeft / 30) * 100;
+        document.getElementById('timer-fill').style.width = timerPercentage + '%';
+        
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    // Clear Timer
+    function clearTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById('timer-container').style.display = 'none';
+    }
+
+    // Load Question
+    function loadQuestion() {
+      try {
+        const q = quizData[currentQuestion];
+        
+        if (!q) {
+          throw new Error('Question data not found');
+        }
+        
+        document.getElementById('question').textContent = q.question;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        q.options.forEach((option, index) => {
+          const btn = document.createElement('button');
+          btn.textContent = option;
+          btn.classList.add('option');
+          btn.setAttribute('aria-label', `Option ${index + 1}: ${option}`);
+          btn.onclick = () => selectOption(index);
+          optionsDiv.appendChild(btn);
+        });
+        
+        document.getElementById('next-btn').style.display = 'none';
+        updateProgress();
+        startTimer();
+        
+      } catch (error) {
+        console.error('Error loading question:', error);
+        document.getElementById('question').innerHTML = 
+          '<p style="color: red;">⚠️ Error loading question.</p>';
+      }
+    }
+
+    // Select Option
+    function selectOption(index) {
+      if (selectedAnswer !== -1) return;
+      
+      selectedAnswer = index;
+      clearTimer();
+      
+      const options = document.querySelectorAll('.option');
+      const correctIndex = quizData[currentQuestion].correct;
+      
+      options.forEach((opt, i) => {
+        opt.disabled = true;
+        opt.classList.remove('correct', 'incorrect');
+        
+        if (i === correctIndex) {
+          opt.classList.add('correct');
+        }
+        
+        if (i === index && index !== correctIndex) {
+          opt.classList.add('incorrect');
+        }
+      });
+      
+      document.getElementById('next-btn').style.display = 'block';
+    }
+
+    // Next Question
+    function nextQuestion() {
+      if (selectedAnswer === quizData[currentQuestion].correct) {
+        score++;
+      }
+      
+      currentQuestion++;
+      selectedAnswer = -1;
+      
+      if (currentQuestion < totalQuestions) {
+        loadQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    // Show Score
+    function showScore() {
+      clearTimer();
+      
+      document.getElementById('question-container').style.display = 'none';
+      document.getElementById('score-container').style.display = 'block';
+      
+      const percentage = Math.round((score / totalQuestions) * 100);
+      
+      document.getElementById('score-circle-text').textContent = score;
+      document.getElementById('total-score').textContent = totalQuestions;
+      
+      let feedback = '';
+      if (percentage >= 80) {
+        feedback = "🌟 Outstanding! You're a JavaScript wizard!";
+      } else if (percentage >= 60) {
+        feedback = "👍 Well done! Keep practicing those concepts.";
+      } else if (percentage >= 40) {
+        feedback = "📚 Good start—dive back into the lecture notes for a refresh.";
+      } else {
+        feedback = "💪 Keep learning! Review the basics and try again.";
+      }
+      document.getElementById('feedback').textContent = feedback;
+      
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('jsQuizHighScore', highScore);
+        document.getElementById('high-score').style.display = 'block';
+        document.getElementById('high-score-val').textContent = highScore;
+      } else if (highScore > 0) {
+        document.getElementById('high-score').style.display = 'block';
+        document.getElementById('high-score-val').textContent = highScore;
+      }
+    }
+
+    // Restart Quiz
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = -1;
+      
+      document.getElementById('question-container').style.display = 'block';
+      document.getElementById('score-container').style.display = 'none';
+      
+      loadQuestion();
+    }
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      const quizActive = document.getElementById('question-container').style.display !== 'none';
+      
+      if (quizActive) {
+        if (e.key >= '1' && e.key <= '4') {
+          const index = parseInt(e.key) - 1;
+          const q = quizData[currentQuestion];
+          
+          if (q && index < q.options.length && selectedAnswer === -1) {
+            selectOption(index);
+            e.preventDefault();
+          }
+        }
+        
+        if ((e.key === 'Enter' || e.key === ' ') && selectedAnswer !== -1) {
+          nextQuestion();
+          e.preventDefault();
+        }
+      }
+      
+      const resultsActive = document.getElementById('score-container').style.display !== 'none';
+      if (resultsActive && (e.key === 'Enter' || e.key === ' ')) {
+        restartQuiz();
+        e.preventDefault();
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('🎮 Quiz initialized!');
+      console.log(`📝 Total questions: ${totalQuestions}`);
+      console.log(`🏆 Current high score: ${highScore}`);
+      loadQuestion();
+    });
+
+    console.log('✅ Quiz script loaded successfully!');
+  </script>
+</body>
+</html>
